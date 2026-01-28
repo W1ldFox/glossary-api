@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  glossary-api:
+    build: .
+    container_name: glossary-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Сохраняем БД между перезапусками
+      - glossary-data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/glossary.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  glossary-data:
